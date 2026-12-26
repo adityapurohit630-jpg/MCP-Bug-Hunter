@@ -1,0 +1,159 @@
+# Example Hackathon/Bounty Configuration
+# Copy this file and customize it for your target program
+
+extends: base
+
+metadata:
+  name: "example-bounty"
+  version: "1.0"
+  description: "Example bug bounty program config"
+  hackerone_username: ""
+
+# Browser settings - use launch mode with temp profile by default
+browser:
+  default_mode: "launch"
+  headless: false
+  viewport:
+    width: 1280
+    height: 720
+
+# Scope - customize with your target domains
+scope:
+  allowed_domains:
+    - "example.com"
+    - "*.example.com"
+  excluded_paths:
+    # Exclude paths that are out of scope per program rules
+    - "/api/internal/*"
+    - "/admin/*"
+    - "/checkout/payment/*"
+  # Required headers (if the bounty program requires a research header)
+  required_headers: {}
+
+# Severity mapping
+severity:
+  levels:
+    - "critical"
+    - "high"
+    - "medium"
+    - "low"
+    - "info"
+  labels:
+    critical: "Critical"
+    high: "High"
+    medium: "Medium"
+    low: "Low"
+    info: "Informational"
+
+# Detector configuration - enable/disable as needed
+detectors:
+  console_errors:
+    enabled: true
+    min_level: "warning"
+    ignore_patterns:
+      - "favicon.ico"
+      - "Source map"
+      - "webpack"
+      - "hot-update"
+  network_failures:
+    enabled: true
+    ignore_status_codes: [404, 429]
+    ignore_url_patterns: []
+  security_headers:
+    enabled: true
+    check:
+      - "strict-transport-security"
+      - "content-security-policy"
+      - "x-frame-options"
+      - "x-content-type-options"
+      - "referrer-policy"
+      - "permissions-policy"
+  broken_links:
+    enabled: true
+    check_external: false
+    ignore_patterns:
+      - "mailto:"
+      - "tel:"
+      - "javascript:"
+  mixed_content:
+    enabled: true
+  accessibility:
+    enabled: true
+    standard: "WCAG2.1-AA"
+    included_tags: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+    excluded_tags: ["best-practice"]
+  performance:
+    enabled: true
+    thresholds:
+      lcp: 4000
+      fid: 100
+      cls: 0.25
+      ttfb: 800
+      max_js_size_kb: 500
+      max_css_size_kb: 200
+      max_image_size_kb: 1000
+  active_injection:
+    enabled: false
+    test_sql_injection: true
+    test_xss: true
+    test_command_injection: true
+    test_forms: true
+    test_url_params: true
+    ignore_url_patterns: []
+  open_redirect:
+    enabled: false
+    test_redirect_params: true
+    test_forms: true
+    redirect_payloads:
+      - "https://evil.com"
+      - "http://evil.com"
+      - "//evil.com"
+    ignore_url_patterns: []
+  code_analysis:
+    enabled: false
+    scan_inline_scripts: true
+    scan_external_scripts: true
+    ignore_url_patterns: []
+
+# Reporting
+reporting:
+  format: "both"
+  output_dir: "./reports/${hackathon}/${timestamp}"
+  include_screenshots: true
+  include_har: true
+  include_console: true
+  include_network: true
+
+# Deduplication
+dedupe:
+  enabled: true
+  group_by_fingerprint: true
+
+# Rules of engagement - customize for your program
+rules_of_engagement:
+  prohibited:
+    - "dos_ddos"
+    - "brute_force"
+    - "social_engineering"
+    - "mass_entity_creation"
+    - "payment_processor_testing"
+    - "customer_support_interaction"
+    - "form_submission_without_consent"
+    - "account_takeover"
+    - "data_exfiltration"
+  allowed:
+    - "self_register_customer_account"
+    - "use_test_accounts_only"
+    - "manual_testing_only"
+  submission:
+    one_vuln_per_report: true
+    require_repro_steps: true
+    first_report_wins: true
+
+# Crawler settings
+crawler:
+  max_pages: 50
+  max_depth: 3
+  delay_ms: 2000
+  respect_robots_txt: true
+  stay_in_scope: true

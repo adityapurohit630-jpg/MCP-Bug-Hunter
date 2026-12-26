@@ -1,0 +1,144 @@
+# Base configuration shared across all hackathons/bounties
+# Extend this with: extends: base
+
+metadata:
+  name: "base"
+  version: "1.0"
+  description: "Shared defaults for bug hunting"
+
+# Browser settings
+browser:
+  # Default to launching a clean temp profile for isolation
+  # Use attach mode only with explicit --attach flag
+  default_mode: "launch"  # "launch" | "attach"
+  attach_port: 9222
+  # Launch options
+  headless: false
+  viewport:
+    width: 1280
+    height: 720
+  # Separate Chrome profile directory (created in temp)
+  user_data_dir: null  # null = auto temp dir
+
+# Crawler settings for scan_domain
+crawler:
+  max_pages: 50
+  max_depth: 3
+  delay_ms: 1000
+  respect_robots_txt: true
+  # Only follow links within allowed_domains
+  stay_in_scope: true
+
+# Scope enforcement (merged with hackathon config)
+scope:
+  allowed_domains: []
+  excluded_paths: []
+  # Required headers for requests to configured allowed domains
+  required_headers: {}
+
+# Severity mapping (can be overridden)
+severity:
+  levels:
+    - "critical"
+    - "high"
+    - "medium"
+    - "low"
+    - "info"
+  # Default mapping to hackathon labels
+  labels:
+    critical: "P0"
+    high: "P1"
+    medium: "P2"
+    low: "P3"
+    info: "P4"
+
+# Detector defaults (can be enabled/disabled/configured per hackathon)
+detectors:
+  console_errors:
+    enabled: true
+    min_level: "warning"  # "log" | "warning" | "error"
+    ignore_patterns: []
+  network_failures:
+    enabled: true
+    ignore_status_codes: [404, 429]
+    ignore_url_patterns: []
+  security_headers:
+    enabled: true
+    # These are often out of scope in bug bounties
+    check:
+      - "strict-transport-security"
+      - "content-security-policy"
+      - "x-frame-options"
+      - "x-content-type-options"
+      - "referrer-policy"
+      - "permissions-policy"
+  broken_links:
+    enabled: true
+    check_external: false
+    ignore_patterns: []
+  mixed_content:
+    enabled: true
+  accessibility:
+    enabled: true
+    standard: "WCAG2.1-AA"
+    # axe-core tags to include/exclude
+    included_tags: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+    excluded_tags: ["best-practice"]
+  performance:
+    enabled: true
+    thresholds:
+      lcp: 4000  # ms
+      fid: 100   # ms
+      cls: 0.25
+      ttfb: 800  # ms
+      # Resource size limits
+      max_js_size_kb: 500
+      max_css_size_kb: 200
+      max_image_size_kb: 1000
+  active_injection:
+    enabled: false
+    test_sql_injection: true
+    test_xss: true
+    test_command_injection: true
+    test_forms: true
+    test_url_params: true
+    ignore_url_patterns: []
+  open_redirect:
+    enabled: false
+    test_redirect_params: true
+    test_forms: true
+    redirect_payloads:
+      - "https://evil.com"
+      - "http://evil.com"
+      - "//evil.com"
+    ignore_url_patterns: []
+  code_analysis:
+    enabled: false
+    scan_inline_scripts: true
+    scan_external_scripts: true
+    ignore_url_patterns: []
+
+# Reporting output
+reporting:
+  format: "markdown"  # "markdown" | "json" | "both"
+  output_dir: "./reports/${hackathon}/${timestamp}"
+  include_screenshots: true
+  include_har: true
+  include_console: true
+  include_network: true
+  # Template for markdown reports
+  template: "default"
+
+# Deduplication
+dedupe:
+  enabled: true
+  # Fingerprint = detector + normalized_url + normalized_message
+  # Group findings by fingerprint across pages
+  group_by_fingerprint: true
+
+# MCP server
+mcp:
+  server_name: "bug-hunter"
+  server_version: "1.0.0"
+  # Tool output limits
+  max_tool_output_chars: 8000
